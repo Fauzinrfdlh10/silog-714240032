@@ -5,6 +5,7 @@ import '../model/pengiriman.dart';
 import '../widget/kartu_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
+import 'order_page.dart';
 import 'stok_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
@@ -86,6 +87,16 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
       appBar: AppBar(
         title: const Text('Daftar Pengiriman'),
         actions: [
+          IconButton(
+            tooltip: 'Order dari Layanan Web',
+            icon: const Icon(Icons.cloud_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const OrderPage()),
+              );
+            },
+          ),
           IconButton(
             tooltip: widget.modeGelap ? 'Mode terang' : 'Mode gelap',
             icon: Icon(widget.modeGelap ? Icons.light_mode : Icons.dark_mode),
