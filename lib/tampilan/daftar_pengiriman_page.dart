@@ -6,6 +6,8 @@ import '../widget/kartu_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
 import 'order_page.dart';
+import 'peta_armada_page.dart';
+import 'pindai_page.dart';
 import 'stok_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
@@ -32,13 +34,18 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
     _daftar = List<Pengiriman>.from(dataPengirimanContoh);
   }
 
-  List<Pengiriman> get _hasilSaring => _filterStatus == 'Semua'
-      ? _daftar
-      : _daftar.where((p) => p.status == _statusModel).toList();
+  List<Pengiriman> get _hasilSaring {
+    if (_filterStatus == 'Semua') return _daftar;
+    if (_filterStatus == 'Diterima') {
+      return _daftar
+          .where((p) => p.status == 'Terkirim' || p.status == 'Diterima')
+          .toList();
+    }
+    return _daftar.where((p) => p.status == _statusModel).toList();
+  }
 
   String get _statusModel => switch (_filterStatus) {
     'Menunggu Pickup' => 'Menunggu',
-    'Diterima' => 'Terkirim',
     _ => _filterStatus,
   };
 
@@ -71,8 +78,11 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
       ),
     );
 
-    if (dihapus == true && mounted) {
-      setState(() => _daftar.remove(pengiriman));
+    if (!mounted) return;
+    setState(() {
+      if (dihapus == true) _daftar.remove(pengiriman);
+    });
+    if (dihapus == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Pengiriman ${pengiriman.resi} dihapus')),
       );
@@ -87,6 +97,26 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
       appBar: AppBar(
         title: const Text('Daftar Pengiriman'),
         actions: [
+          IconButton(
+            tooltip: 'Pindai Kode Barang',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PindaiPage()),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Posisi Armada',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PetaArmadaPage()),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Order dari Layanan Web',
             icon: const Icon(Icons.cloud_outlined),

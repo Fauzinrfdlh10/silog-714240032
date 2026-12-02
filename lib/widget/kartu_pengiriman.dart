@@ -16,6 +16,7 @@ class KartuPengiriman extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     switch (pengiriman.status) {
       case 'Terkirim':
+      case 'Diterima':
         return colorScheme.tertiary;
       case 'Dalam Perjalanan':
         return colorScheme.secondary;

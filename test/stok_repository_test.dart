@@ -20,6 +20,35 @@ void main() {
       expect(hasil.map((stok) => stok.namaBarang), ['Beras Premium']);
     },
   );
+
+  test('tambahSatuUnit membuat dan menambah stok pada gudang aktif', () async {
+    final repository = StokRepository.forTesting(newDatabaseFactoryMemory());
+
+    final pertama = await repository.tambahSatuUnit(
+      kodeBarang: 'b-1024',
+      namaBarang: 'Sepatu Lari Pria',
+      kodeGudang: 'GDG-BDG',
+    );
+    final kedua = await repository.tambahSatuUnit(
+      kodeBarang: 'B-1024',
+      namaBarang: 'Sepatu Lari Pria',
+      kodeGudang: 'GDG-BDG',
+    );
+    final gudangLain = await repository.tambahSatuUnit(
+      kodeBarang: 'B-1024',
+      namaBarang: 'Sepatu Lari Pria',
+      kodeGudang: 'GDG-JKT',
+    );
+
+    expect(pertama.jumlah, 1);
+    expect(kedua.jumlah, 2);
+    expect(gudangLain.jumlah, 1);
+
+    final gudangBandung = await repository.ambilSemua(kodeGudang: 'GDG-BDG');
+    expect(gudangBandung, hasLength(1));
+    expect(gudangBandung.single.kodeBarang, 'B-1024');
+    expect(gudangBandung.single.jumlah, 2);
+  });
 }
 
 Stok _stok(String kode, String nama, String gudang) => Stok(

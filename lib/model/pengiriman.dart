@@ -18,6 +18,7 @@ class Pengiriman {
     'Dikirim',
     'Dalam Perjalanan',
     'Terkirim',
+    'Diterima',
   ];
 
   Pengiriman({

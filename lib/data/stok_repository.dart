@@ -74,6 +74,49 @@ class StokRepository {
     return nilai == null ? null : Stok.fromMap(id, nilai);
   }
 
+  /// Menambah satu unit stok untuk [kodeBarang] pada [kodeGudang].
+  /// Jika barang belum ada, data stok baru dibuat dengan jumlah satu.
+  Future<Stok> tambahSatuUnit({
+    required String kodeBarang,
+    required String namaBarang,
+    required String kodeGudang,
+  }) async {
+    final kode = kodeBarang.trim().toUpperCase();
+    final daftar = await ambilSemua(kodeGudang: kodeGudang);
+
+    Stok? stokAda;
+    for (final stok in daftar) {
+      if (stok.kodeBarang.trim().toUpperCase() == kode) {
+        stokAda = stok;
+        break;
+      }
+    }
+
+    if (stokAda != null) {
+      final diperbarui = stokAda.salinDengan(jumlah: stokAda.jumlah + 1);
+      await perbarui(diperbarui);
+      return diperbarui;
+    }
+
+    final nama = namaBarang.trim().isEmpty ? 'Barang $kode' : namaBarang.trim();
+    final stokBaru = Stok(
+      kodeBarang: kode,
+      namaBarang: nama,
+      kodeGudang: kodeGudang,
+      jumlah: 1,
+      diperbaruiPada: DateTime.now(),
+    );
+    final id = await simpan(stokBaru);
+    return Stok(
+      id: id,
+      kodeBarang: stokBaru.kodeBarang,
+      namaBarang: stokBaru.namaBarang,
+      kodeGudang: stokBaru.kodeGudang,
+      jumlah: stokBaru.jumlah,
+      diperbaruiPada: stokBaru.diperbaruiPada,
+    );
+  }
+
   Future<void> perbarui(Stok stok) async {
     final id = stok.id;
     if (id == null) {
